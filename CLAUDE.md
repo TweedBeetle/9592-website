@@ -109,7 +109,7 @@ src/
   styles/
     global.css        # Tailwind imports + theme tokens
 public/
-  favicon.svg
+  favicon.svg         # the 9592 mark, white on #0a0a0a; source and all brand files: ~/projects/9592-logo (final/, built by tools/export.py)
 ```
 
 ## Content
