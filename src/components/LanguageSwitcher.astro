@@ -39,8 +39,15 @@ if (isBlogPost) {
 // Preserve the current page when switching. With a pageKey we use the route-map
 // (handles localized slugs leistungen<->services). Without one, fall back to
 // re-prefixing the current path (correct for identical-slug pages, never a 404 to home).
+// English-only pages (no German twin): switching to DE lands on the German home page
+// rather than a 404 at the re-prefixed path.
+const englishOnly = ['/people-who-teach/'];
+const restPath = stripLocale(Astro.url.pathname);
+const restNorm = restPath.endsWith('/') ? restPath : `${restPath}/`;
+
 function hrefFor(target: Locale): string {
   if (blogHrefs) return blogHrefs[target];
+  if (target === 'de' && englishOnly.includes(restNorm)) return '/de/';
   if (pageKey) return localizedPath(pageKey, target);
   const rest = stripLocale(Astro.url.pathname); // e.g. "/" or "/foo/"
   return rest === '/' ? `/${target}/` : `/${target}${rest}`;

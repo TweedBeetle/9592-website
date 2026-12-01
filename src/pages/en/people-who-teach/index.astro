@@ -1,0 +1,97 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ContactCTA from '../../../components/ContactCTA.astro';
+
+// English-only page for people who teach (creator-assistants positioning expedition,
+// ticket 016). Text approved by Christo on 2026-11-20 (review round 84896ef4be03,
+// source: ~/projects/creator-assistants/expeditions/creator-monetization-positioning/
+// charting/where-the-line-goes/SITE-PAGE-DRAFT.md). Any change to the wording goes back
+// to him. Not in the header menu; no German twin, so no pageKey and no hreflang; the
+// language switcher sends DE to the German home page (LanguageSwitcher englishOnly).
+---
+
+<Layout
+  lang="en"
+  title="For people who teach · 9592 Solutions"
+  description="Christo Wilken builds assistants and guides for people who teach, out of their own videos and lessons, and keeps them running."
+>
+  <main id="main" class="max-w-3xl mx-auto px-6 py-16 md:py-20">
+    <section class="mb-16">
+      <h1 class="text-3xl md:text-4xl font-semibold text-text-primary leading-tight mb-6">
+        For people who teach
+      </h1>
+      <p class="text-lg text-text-secondary leading-relaxed">
+        I'm a software developer, and I build assistants and guides for people who teach,
+        out of their own videos and lessons, and then I keep them running.
+      </p>
+    </section>
+
+    <section class="mb-16">
+      <h2 class="font-mono text-sm text-text-secondary mb-5 uppercase tracking-wider">What I build</h2>
+      <div class="space-y-4 text-text-secondary leading-relaxed">
+        <p>
+          Your audience asks the assistant a question, and it answers from what you've said
+          in your videos, with a link to the moment you said it. When it can't find an answer
+          in your videos, it says so, and when someone needs you in person, it points them to you.
+        </p>
+        <p>
+          The guides are pages made from your videos and lessons. Each one answers a question
+          people search for, from what you've taught.
+        </p>
+        <p>
+          I keep a first version private until you've seen it and said yes to making it public.
+          If it's not for you, let me know and I'll take it down and delete the transcripts and
+          the index I built it from.
+        </p>
+      </div>
+    </section>
+
+    <section class="mb-16">
+      <h2 class="font-mono text-sm text-text-secondary mb-5 uppercase tracking-wider">Who keeps it running</h2>
+      <p class="text-text-secondary leading-relaxed">
+        I do. I host it and add your new videos as you publish them. I test its answers against
+        your videos, and if you find one that's wrong, I fix it. You don't have to look after any
+        of the technical side.
+      </p>
+    </section>
+
+    <section class="mb-16">
+      <h2 class="font-mono text-sm text-text-secondary mb-5 uppercase tracking-wider">An example you can try</h2>
+      <p class="text-text-secondary leading-relaxed mb-6">
+        I built the Jeeves Laundry Assistant and the guide library on askjeevesny.com for
+        Zach Pozniak, a fourth-generation dry cleaner in New York. The assistant answers from
+        his videos, and the guides are made from his videos and his own detergent tests. Both
+        are public, so you can ask the assistant a question and read the guides yourself.
+      </p>
+      <ul>
+        <li class="group">
+          <a href="https://askjeevesny.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 -mx-4 rounded-lg hover:bg-bg-secondary transition-colors">
+            <span class="text-text-primary font-medium group-hover:text-accent transition-colors">askjeevesny.com</span>
+            <svg class="w-4 h-4 text-text-secondary/40 shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mb-16">
+      <h2 class="font-mono text-sm text-text-secondary mb-5 uppercase tracking-wider">The rest of my work</h2>
+      <p class="text-text-secondary leading-relaxed">
+        9592 Solutions is my company. Most of my other work is custom software for businesses,
+        which the <a href="/en/" class="text-accent hover:text-accent-hover transition-colors">home page</a>
+        and the <a href="/en/work/" class="text-accent hover:text-accent-hover transition-colors">work page</a> describe.
+      </p>
+    </section>
+
+    <section>
+      <ContactCTA
+        headline="Write to me"
+        description="Write to me here if you teach and would like to know more. If I've already emailed you about something I made from your material, you can reply to that email instead. I usually reply within one business day."
+        buttonText="Send"
+        placeholder="I teach... / I'd like to know..."
+        subject="Message from the people-who-teach page, 9592.tech"
+      />
+    </section>
+  </main>
+</Layout>
