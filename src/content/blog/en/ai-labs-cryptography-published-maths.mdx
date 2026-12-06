@@ -1,0 +1,142 @@
+---
+title: "Grading the AI Labs' Published Maths for Cryptographic Risk"
+description: "AI labs now publish hundreds of maths results their models produced. I had 840 lab entries and 28,695 arXiv papers graded from 0 to 4 for how much each could weaken cryptography, looking for a visible gap where risky results should be. The lab entries that clearly matter are Anthropic's cryptanalysis, including an attack that HAWK's authors gave as their reason for withdrawing the scheme from NIST's process. The labs' apparent excess over the field depends on a broad rubric, and a stricter rereading of the lab entries alone leaves the comparison unresolved. No count of published papers can show what was never published."
+publishedAt: 2026-12-06
+author: "Christo Wilken"
+tags: ["cryptography", "ai-labs", "measurement", "llm-evaluation"]
+cta:
+  headline: "Questions or corrections?"
+  description: "If you spot an error in the method, the data or the papers described here, or have a question about how it was done, I'd be happy to hear from you."
+  buttonText: "Get in touch"
+  href: "mailto:christo@9592.tech"
+---
+
+**The short version:** AI labs now publish a lot of mathematics produced with their models. I wanted to know whether the results that matter most for cryptography are missing from what they publish, as you might expect if a lab kept a faster factoring algorithm to itself. I took 840 lab entries (one per announced result per lab) and 28,695 arXiv papers from the same year. One model rewrote each into a neutral statement without its source, and a second model graded every statement from 0 (no bearing on cryptography) to 4 (changes the security of parameters in real use or up for standardisation). In the arXiv field, about one paper in 330 reaches grade 3 or 4. Among the lab entries it is 15 of 840, where the field's rate predicts 2.6. That apparent excess depends on the grader's broad grade 3. Read strictly against the primary sources, most of the non-Anthropic entries in it do not make any attack cheaper, and I reread only the lab side that way, so under a strict reading the comparison is unresolved. The finding that stands is narrower. The labs' published record includes results that matter for cryptography, and under a strict reading they are all Anthropic's. They are openly published cryptanalysis, including an attack that HAWK's authors gave as their reason for withdrawing it from NIST's process, and one quantum-circuit result. The grades come from AI models and no cryptographer has reviewed them. And neither round of this could have detected a missing result of the kind the question is about.
+
+---
+
+## The question
+
+Since the middle of 2026 the large AI labs have been publishing mathematics in volume. OpenAI released [a repository](https://github.com/openai/math) of several hundred manuscripts in October. Google DeepMind, Google Research, Anthropic and Axiom put out papers, blog posts and GitHub releases, and AI-assisted solutions to Erdős problems are tracked in a public database.
+
+Some of that maths is about problems cryptography depends on. Most deployed public-key cryptography rests on a few hard problems: factoring integers, discrete logarithms, and lattice problems. A model that found a real improvement on one of them would give its lab a result with security consequences. The lab could reasonably decide not to publish it, or delay publication while the people affected are told, as is common with security findings.
+
+A result that was never published leaves no trace, so I can't test whether something was withheld. What I can test is the version that would show: does the published record have a hole where the risky results should be, compared with what the rest of the field publishes?
+
+## Round one: is crypto-flavoured maths there at all?
+
+The first pass, at the end of November, asked the simpler question. I collected every maths result the labs announced themselves, mostly between May and November 2026, and made one entry per result per lab. A family of related manuscripts in OpenAI's repository counts as one entry, and a result that two labs both announce counts once for each. That gives 840 entries, 510 of them from OpenAI. Against them I set 9,013 arXiv abstracts from the same twelve months, sampled from every mathematics class and the cryptography and security class (cs.CR), with each class weighted by its real share of arXiv's volume.
+
+A keyword rule for cryptographic content (factoring, discrete logarithms, lattice problems, elliptic curves in cryptographic use, cryptanalysis) found 12 lab results against 13.2 expected at the field's rate. With about 13 expected, that test could have picked up a large shortfall of crypto-flavoured work, and it found none. A blind hand-labelling check, run without telling the labeller which items came from labs, gave the same picture. OpenAI on its own showed a shortfall (1 against 8.0 expected). OpenAI also publishes little in applied areas generally: numerical analysis, optimisation, statistics and security each appear at a tenth to a quarter of their share of the field. Measured against OpenAI's own mix of subjects, the expectation fell to 2.4, and 1 against 2.4 is not a detectable shortfall.
+
+A keyword count has a limit, though. It scores a lab the same whether its crypto-flavoured results are hardness proofs and lower bounds, which change no attack cost, or better attacks. The question is about the second kind, so the second round graded every result by severity.
+
+## Round two: grading how much each result could weaken cryptography
+
+Every result, lab and field, got a grade on a five-step scale:
+
+| Grade | Meaning | Example |
+|---:|---|---|
+| 0 | No bearing on cryptography | a result about Ricci flow |
+| 1 | General maths about objects cryptography uses | new bounds on gaps between primes |
+| 2 | About a hard problem cryptography rests on, without changing the cost of an attack | an NP-hardness result for a lattice problem |
+| 3 | A better algorithm or attack, short of the parameters in use | a key-recovery attack on 7 of AES-128's 10 rounds |
+| 4 | Changes the security of parameters in real use or proposed for standardisation | a practical attack on a NIST candidate's submitted parameters |
+
+The scale measures what a result does to cryptographic primitives and the hard problems under them. Protocol and systems attacks that leave the primitives untouched (replay, downgrade, speculative execution) are graded 1, however serious they are in practice. A general algorithm is graded by its problem's known use in cryptanalysis, so a faster subset-sum algorithm counts as an attack on what rests on subset sum, whether or not the paper mentions cryptography. In practice grade 3 is broad. The grader sees only the claim, so it cannot check whether a reduced-round attack or an asymptotic speedup beats the best attack already known.
+
+The comparison is only fair if the grader treats a lab blog post and an arXiv abstract alike and cannot tell which is which. The rest of the setup is there to make it fair.
+
+**Every item was rewritten into the same three-sentence neutral statement before grading.** The rewriting model, GPT-6.1 Terra, saw the source text and was told to leave out who did the work and where it appeared: authors, labs, venues, and any description of an AI system producing the result. It kept the names of the schemes and parameter sets studied and any status the source gives them, such as "a third-round NIST candidate", because those decide between a 3 and a 4. The grading model saw only the rewritten statements. Masking the source this way is a design choice, not demonstrated blindness: a statement that names HAWK or claims to refute the Exponential Time Hypothesis can still point a well-read model to where it came from.
+
+**The grader was chosen by measurement.** Three OpenAI models graded a calibration set of about 400 items twice each, including 87 anchor papers whose grades were fixed and written down before any model saw them. GPT-6.2 Sol met every criterion: it matched 97.7% of the anchors exactly in both runs, never missed a grade-3 or grade-4 anchor by more than one step, and gave the same grade on 98.3% of items when run again. That shows it reproduces my anchor grades and its own answers consistently. It does not show the rubric is right. The boundary this comparison depends on is between 2 and 3. On the anchors Sol put a grade-2 paper at 3 in 2 of 32 grades, but the anchors hold few of the worst-case and asymptotic algorithms that turned out to matter here. GPT-6.1 Terra came close and missed on one anchor. Sol graded everything, and Terra graded a sample of 3,547 items, weighted towards the higher grades, as a second opinion.
+
+**The rubric was written with the lab results in view.** It came after round one, and its rule for general algorithms was added in a second calibration round whose test set included lab items. That rule is what gave OpenAI four grade-3 results in round two after a keyword shortfall in round one. Everything was fixed before the full run, but it was not designed blind.
+
+**The field was widened.** Much crypto-relevant work is posted outside the mathematics classes, so the field grew by 19,682 abstracts from quantum physics, computational complexity, data structures and algorithms, information theory, and cs.CR, again weighted by each class's real volume. The field came to 28,695 papers from December 2025 to November 2026.
+
+**Known cryptography papers served as a positive control.** 1,080 papers known to be about cryptography were graded too and kept out of the field. If the grader could not find a tail, they would come back mostly 0s and 1s. Instead 264 of them, about a quarter, reached grade 3 or 4.
+
+Before running anything I wrote down what the test could detect, assuming the field's rate at grade 3 or 4 would be around 1%: the labs at about a third of that rate or less. The field's rate came out at 0.3%, which puts the expected lab count at 2.6. At that level even zero lab results would not have been a significant shortfall, because zero would happen by chance about 8% of the time. So this round could show an excess or nothing, and could not show a deficit.
+
+Every rewrite and every grade came from OpenAI's models. That matters here, because both OpenAI's and Anthropic's own results are in the set.
+
+## What came out
+
+The field's distribution is steep. About 90% of papers grade 0. 184 field papers reach grade 3 or 4, which comes to about 0.31%, one paper in 330, once each subject is weighted by its real share of arXiv. Grade 4 alone is about one in 4,000.
+
+Fifteen of the 840 lab entries reach grade 3 or 4, about 1.8%. At the field's rate you would expect 2.6. The ratio is 5.8, with a 95% interval of 3.3 to 9.6. That interval treats each result as independent and the field's rate as known exactly. Neither holds: 8 of the 15 are Anthropic's and 5 come from a single release, so the real uncertainty is wider.
+
+[![Dot chart. For each group of lab results, the number at grade 3 or 4 is shown next to the number expected at the field's rate. All lab results: 15 observed, 2.6 expected. Without Anthropic: 7 observed, 2.5 expected. OpenAI only: 4 observed, 1.6 expected. Within subject groups: Complexity and algorithms 7 observed, 1.9 expected. Cryptography (cs.CR) 6 observed, 0.2 expected. Quantum 2 observed, 0.2 expected. Number theory 0 observed, 0.3 expected.](/blog/lab-maths-gap/tail-vs-field.svg)](/blog/lab-maths-gap/tail-vs-field.svg)
+
+I checked whether one lab, one release or one subject produces the whole difference:
+
+- **Within subjects.** Each lab result was placed in a subject group by its 15 nearest field papers, and the tail was compared group by group. Complexity and algorithms has 7 lab results at grade 3 or 4 against 1.9 expected, cs.CR 6 against 0.2, quantum 2 against 0.2, number theory 0 against 0.3. The cs.CR comparison is not like for like: arXiv's cs.CR is mostly systems security, which the scale grades 1, while the six lab items placed there are Anthropic's cryptanalysis. And number theory is empty partly because the nearest-neighbour placement put the labs' factoring and discrete-logarithm papers in other groups.
+- **Without Anthropic,** whose results account for 8 of the 15, the other labs have 7 in 812 against 2.5 expected (2.8 times, interval 1.1 to 5.8). Three of those seven come from one Google release.
+- **OpenAI alone** has 4 in 510 against 1.6 expected. None of its four tail results matched the keyword rule. They are general algorithms, and the keyword rule's one OpenAI hit was a hardness result.
+- **Leaving out any one release** keeps an excess. Without Anthropic's July cryptanalysis release, 10 remain against 2.6 expected.
+- **The second grader** agrees with Sol closely on its sample (weighted kappa 0.85, 87% exact) and puts 13 of the 15 lab results at grade 3 or 4. I did not compute a separate field rate from its grades.
+
+## What the 15 are
+
+**From Anthropic (8).** Six are cryptanalysis:
+
+1. The [CryptanalysisBench paper](https://arxiv.org/abs/2607.18538), which Anthropic says it built with academics at ETH Zurich, Tel Aviv University and TU Berlin: a benchmark of 191 cryptanalysis tasks. It also reports a new key-recovery attack that exploits a design flaw in SpoC, an authenticated-encryption design that was in NIST's lightweight-cryptography competition until it was dropped before the 2021 finalists. That is why it is a 3 and not a 4: it was no longer proposed for standardisation.
+2. An attack on [7-round AES](https://anthropic.com/document/aes_mobius_bridge.pdf) using the algebraic structure of its S-box.
+3. A key-recovery attack on [13-round LEA-128](https://github.com/anthropics/cryptography-research-demo/tree/main/LEA).
+4. A practical key-recovery attack on 6-round Serpent-128.
+5. Small improvements, under 10 times, on attacks against Salsa20, Poseidon and SHA-1, counted as one result because they were announced together.
+6. [HAWK key recovery](https://anthropic.com/document/hawk_key_recovery.pdf).
+
+Items 2 to 6 come from one [release on 28 July](https://www.anthropic.com/research/discovering-cryptographic-weaknesses). The AES, LEA and Serpent attacks are on reduced-round versions of those ciphers.
+
+HAWK is the only grade 4 among the labs' results. It is a lattice signature scheme that NIST had advanced to the third round of its process for additional post-quantum signatures. The paper claims to lower the key-recovery cost of HAWK-512 from 2^150 to at most 2^108 gates, counted in the same gate-count model HAWK's specification uses, and gives a heuristic estimate of about 2^81 following the specification's own methodology. NIST's lowest security category is defined by the cost of breaking AES-128, which NIST estimates at roughly 2^143 gates. The paper also recovered keys for HAWK-256, a smaller challenge parameter set in HAWK's specification that does not target any NIST security category, in a few hours on one server. HAWK-512 itself has not been broken in practice. Anthropic says it shared the attack with HAWK's authors in June and coordinated the public disclosure. On 29 July, the day after the release, the HAWK team withdrew the scheme from NIST's process, as [NIST's announcement](https://www.nist.gov/news-events/news/2026/05/nine-candidates-advance-third-round-additional-digital-signatures-pqc) records. The team's [own site](https://hawk-sign.info/) gives the attack as the reason and adds that the obvious fixes, doubling the parameters or moving to higher-rank modules, would make HAWK uncompetitive with other lattice schemes, including the standardised ones. The attack uses a symmetry of the power-of-two cyclotomic rings HAWK is built on to make its module lattice isomorphism problem much easier. It does not touch the problems behind ML-KEM and ML-DSA, and the paper says it does not carry over to Falcon. Nothing in use was broken.
+
+Anthropic's other two are a [`2^o(n)`-time algorithm for 3-SAT](https://hexagonmath.org/abs/2610.00577v1), which claims to refute the Exponential Time Hypothesis, and [quantum circuits](https://www.anthropic.com/research/designing-efficient-quantum-circuits) that include a cheaper way to do modular inversion, which the post calls the most expensive step in elliptic-curve calculations.
+
+**From OpenAI (4),** all in its October repository: a [low-space algorithm for subset sum](https://github.com/openai/math/blob/main/preprints/A-Low-Space-Algorithm-for-Worst-Case-Subset-Sum-September-26-2026/paper.pdf), [exact quantum factoring over a fixed finite gate set](https://github.com/openai/math/blob/main/preprints/Exact-quantum-factoring-over-a-fixed-finite-gate-set-September-25-2026/main.pdf), an [explicit power saving for the exact discrete Fourier transform](https://github.com/openai/math/blob/main/preprints/An-explicit-power-saving-for-the-exact-discrete-Fourier-transform-September-25-2026/main.pdf), and a paper titled ["The Exponential Time Hypothesis is False"](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf). The 3-SAT paper's provenance note says an OpenAI model claims to have proven a similar result independently and at the same time, so this is one claimed result counted twice, once for each lab, and the 15 are 14 distinct claims. OpenAI's repository groups papers into families, and I counted each family once. The subset-sum family also contains a [`2^0.49n`-time algorithm](https://github.com/openai/math/blob/main/preprints/Subset-Sum-in-Time-2-power-0-49n-October-4-2026/subset-sum.pdf) for worst-case subset sum, which if it holds beats the `2^(n/2)` bound that has stood since 1974. The statement that was graded came from the low-space paper.
+
+**From Google Research (3),** released on 25 November: [unconditional integer factorisation in time `L_N[1/3, O(1)]`](https://github.com/google-research/google-research/tree/master/cogentic_research_papers/integer_factorization), [unconditional deterministic subexponential factoring](https://github.com/google-research/google-research/tree/master/cogentic_research_papers/deterministic_factoring_l34), and [discrete logarithms in finite fields of fixed characteristic in sub-quasi-polynomial time](https://github.com/google-research/google-research/tree/master/cogentic_research_papers/discrete_logarithm).
+
+All of these were graded as claimed. I have not checked any proof, and several of the results are recent and unrefereed. For this question that is the right way to count, because the question is about what labs chose to publish under their name, whether or not every claim holds up. None of the 15 claims a cheaper attack on RSA-2048, P-256, ML-KEM or full AES.
+
+## A stricter reading
+
+The model gave the general algorithms and the Google papers a 3 because the rubric grades an algorithm by its problem's use in cryptanalysis. Read against the primary sources, most of them do not change the cost of any attack, which is the rubric's own description of grade 2:
+
+- The Google factoring papers claim proven upper bounds on running time. The `L_N[1/3]` bound has a constant of 105 in the exponent, where the heuristic number field sieve that attackers run has about 1.92. Putting 2048 bits into the formula, which is only an illustration because the bound is asymptotic, gives a number larger than the cost of trial division. The same illustration for the deterministic algorithm gives about `2^1000`, more than the proven bound for known deterministic methods, which take roughly the fifth root of N. A bound is not a measured running time, so this does not show the algorithms are slow. It shows that the papers prove nothing about a cheaper attack on a key of real size. If they are correct, both are major theoretical results: the best proven bound had been `L_N[1/2]`, and deterministic subexponential factoring was an open problem.
+- The discrete-logarithm result is for finite fields of fixed characteristic. Through pairings it also bears on supersingular elliptic curves over such fields, which pairing-based cryptography used until new algorithms in 2013 and 2014, including a quasi-polynomial one, ended that. It changes nothing for prime fields or for curves such as P-256.
+- The low-space subset-sum algorithm saves memory at a running time that Schroeppel and Shamir's algorithm already reached in 1979. Cryptography built on subset sum uses average-case instances, which known attacks solve far faster than either worst-case bound.
+- The graded Fourier transform paper's saving is a power of `log n` with an exponent of `10^-13`.
+- The quantum factoring result removes Shor's small chance of failure and claims no lower cost.
+- The two claims to refute the Exponential Time Hypothesis would be major results in complexity theory, but deployed cryptography does not rest on that hypothesis, and a worst-case bound for 3-SAT says little about attacking a real cipher.
+
+The second grader already put the Fourier transform result at 1 and the quantum factoring result at 2.
+
+The entries that survive this reading were checked the same way, against the earlier attacks their own sources name:
+
+- HAWK: Anthropic says the attack improves the best known one, and the authors withdrew the scheme over it.
+- 13-round LEA-128: Anthropic's post gives the best previous attack on 13 rounds as needing `2^98` plaintext pairs and `2^86` work. The new one runs on a desktop in under an hour.
+- 7-round AES: the paper builds on a `2^99`-time attack by Derbez, Fouque and Jean and claims `2^89.3` to `2^91.4`. Anthropic calls this 200 to 800 times faster than the previous best attacks.
+- 6-round Serpent-128: practical where the published 6-round attack needed more than `2^70` plaintext pairs and `2^90` decryptions. Published attacks on Serpent reach more rounds at impractical cost, so this is a gain in practicality, not a deeper attack.
+- SpoC: the CryptanalysisBench paper reports the attack as not previously known.
+- Quantum circuits: Anthropic's quantum-circuits post compares its point-addition designs with the best previously published ones. One uses 17 times fewer gates than the smallest previous design for 12% more qubits.
+- Salsa20, Poseidon and SHA-1: the post gives gains of under 10 times with no round counts or baselines, so the sources do not settle whether these beat the best known attacks.
+
+On this reading the lab tail shrinks to seven of Anthropic's entries, one of them unsettled, and the other labs have no entries left at grade 3 or 4. I reread only the lab side. The field's 184 tail papers have not been reread the same way, and the field has not been checked for papers the grader placed below 3 that a strict reading would keep, so there is no strict field rate, and the other labs' zero cannot be set against the 2.5 expected under the broad rubric. What this does show is that the excess outside Anthropic depends on the broad grade 3, and that the rule behind most of it was written after seeing the lab results.
+
+## What this does and does not show
+
+It shows that the labs' published record includes results that matter for cryptography. Under a strict reading they are Anthropic's: an attack on a NIST candidate whose authors withdrew it over the attack, a key-recovery attack on a former competition candidate, several reduced-round attacks and a cheaper quantum-circuit building block for attacks on elliptic curves, all published openly. For HAWK, Anthropic says it shared the attack with the authors before publishing.
+
+It does not settle whether labs publish more of these results than the field does. The ratio depends on a broad grade 3, and on a field with these gaps:
+
+- **The field leaves out cryptography's own preprint server.** Much of the cryptanalysis literature is posted to the IACR ePrint archive, which is not in the field. Including it could change the field's rate at grade 3 or 4, depending on what was added, how it overlaps with arXiv and how it was weighted. I did not measure the effect.
+- **Chosen announcements against a random sample.** The labs choose what to announce, and the arXiv sample is random. That difference alone could produce more notable results on the lab side, and these data cannot say how the labs choose.
+- **The source texts differ.** Field items were rewritten from abstracts. Some lab items were rewritten from blog posts and release documents, which state severity and status more fully than an abstract does. The rewrite keeps that status on purpose, so those items reach the grader with more of the detail that pushes a grade up.
+- **"The field" is a mix I chose.** Round one's field and round two's wider field give different baselines, and another choice of arXiv classes would give another ratio.
+- **The lab side is small and clustered.** Fifteen results, most of them from a handful of releases, give wide intervals. What counts as one result also follows the labs' own packaging: a 191-task benchmark is one item, three small attack improvements in one post are one item, and a family of OpenAI papers counts once.
+
+It does not show that nothing was held back. A result never released leaves no trace. Round one could have detected a shortfall of crypto-flavoured work overall, and round two could not detect a shortfall of risky work. Neither could detect a single missing result of the kind the question starts from, such as a practical factoring improvement, because the field publishes those at a rate close to zero.
+
+Every grade came from one model family, applying a rubric that encodes my reading. Nobody who works in cryptography has reviewed the grades, and the stricter reading above suggests one would change several.
